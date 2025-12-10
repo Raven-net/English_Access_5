@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vokabel Trainer</title>
+    <style>
+        :root {
+            /* Modern Dark Theme Palette with Purple Accents */
+            --primary-color: #8b5cf6; /* Violet 500 - Leuchtendes Lila */
+            --primary-gradient: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            --primary-light: rgba(139, 92, 246, 0.15); /* Transparenter Lila-Hintergrund */
+
+            --success-color: #10b981; /* Emerald 500 - Frischers Grün */
+            --warning-color: #f59e0b; /* Amber 500 - Warmes Orange */
+            --error-color: #ef4444;   /* Red 500 */
+
+            --bg-color: #111827;      /* Sehr dunkles Grau (fast schwarz) für Hintergrund */
+            --card-bg: #1f2937;       /* Dunkles Grau für Karten */
+            --element-bg: #374151;    /* Etwas helleres Grau für Listen-Elemente */
+
+            --text-main: #f9fafb;     /* Fast Weiß */
+            --text-muted: #d1d5db;    /* Helles Grau */
+            --text-light: #9ca3af;    /* Mittelgrau für Labels */
+
+            --border-color: #374151;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 0 15px rgba(139, 92, 246, 0.3); /* Lila Leuchten */
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Modern Header with Gradient */
+        header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .home-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .home-btn:active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        /* Main Container */
+        main {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            justify-content: center;
+        }
+
+        main.scroll-top {
+            justify-content: flex-start;
+        }
+
+        /* Unit Selection List */
+        .unit-list {
+            display: grid;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .unit-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 16px; /* Modernere Rundungen */
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Dekorativer Streifen links */
+        .unit-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: var(--primary-color);
+        }
+
+        .unit-card:active {
+            transform: scale(0.98);
+            background-color: var(--element-bg);
+        }
+
+        /* Selection & Mode Containers */
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .action-btn {
+            padding: 1.5rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            background: var(--primary-gradient);
+            text-align: center;
+            transition: transform 0.1s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .action-btn:active {
+            transform: scale(0.98);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mode-flash { background: linear-gradient(135deg, var(--warning-color) 0%, #d97706 100%); }
+        .mode-quiz { background: var(--primary-gradient); }
+        .mode-neutral { background: var(--element-bg); color: var(--text-main); border: 1px solid var(--border-color); }
+
+        /* Range Selector Styles */
+        .range-selector-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+
+        .range-instruction {
+            text-align: center;
+            margin-bottom: 1.2rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .range-instruction b {
+            color: var(--primary-color);
+        }
+
+        .vocab-list {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); /* Inner shadow for depth */
+        }
+
+        .vocab-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-main);
+            transition: background-color 0.2s;
+        }
+
+        .vocab-item:last-child { border-bottom: none; }
+
+        /* Selected Start/End */
+        .vocab-item.selected-boundary {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            border-left: 4px solid white;
+        }
+
+        /* In Range */
+        .vocab-item.in-range {
+            background-color: var(--primary-light);
+            color: var(--text-main);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .confirm-btn-container {
+            margin-top: 1rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Game Wrapper */
+        .game-wrapper {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 1.5rem;
+        }
+
+        /* Flashcard Styles */
+        .flashcard-container {
+            width: 100%;
+            perspective: 1000px;
+        }
+
+        .flashcard {
+            background: var(--card-bg);
+            width: 100%;
+            min-height: 320px; /* Etwas höher für mehr "Luft" */
+            border-radius: 24px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2.5rem;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Subtle glow effect on active card */
+        .flashcard {
+            box-shadow: var(--shadow-md), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        .flashcard-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .flashcard-word {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+            line-height: 1.3;
+        }
+
+        .flashcard-translation {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px dashed var(--border-color);
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .flashcard.revealed .flashcard-translation {
+            display: block;
+        }
+
+        /* Quiz Styles */
+        .quiz-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .quiz-question {
+            font-size: 1.6rem;
+            font-weight: bold;
+            text-align: center;
+            background: var(--card-bg);
+            color: var(--text-main);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .quiz-input {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            outline: none;
+            text-align: center;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .quiz-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .quiz-input::placeholder {
+            color: var(--text-light);
+        }
+
+        .feedback-area {
+            text-align: center;
+            min-height: 30px;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        .feedback-correct { color: var(--success-color); font-weight: bold; text-shadow: 0 0 10px rgba(16, 185, 129, 0.3); }
+        .feedback-wrong { color: var(--error-color); font-weight: bold; text-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            color: white;
+            background: var(--primary-gradient);
+            transition: transform 0.1s active, filter 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+            filter: brightness(1.1);
+        }
+
+        .btn:disabled {
+            background: var(--element-bg);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color) 0%, #059669 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color) 0%, #d97706 100%);
+        }
+
+        .btn-neutral {
+            background: var(--element-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Utility */
+        .hidden { display: none !important; }
+
+        /* Scrollbar styling for nicer lists */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="home-btn" onclick="app.goHome()">&#8962;</button>
+        <h1 id="header-title">Vokabel Trainer</h1>
+        <span class="progress-text" id="progress-display"></span>
+    </header>
+
+    <main id="app-root">
+        <!-- Content will be injected here by JS -->
+    </main>
+
+    <script>
+        // --- DATA SECTION ---
+        const rawData = {
+            "Welcome": `Welcome to Brighton.;Willkommen in Brighton.
+My name is Alice.;Ich heiße Alice.
+I'm from Brighton.;Ich bin aus Brighton./Ich komme aus Brighton.
+I'm eleven years old.;Ich bin elf Jahre alt.
+a city, cities;eine Stadt, eine Großstadt
+in England;in England
+my friend;mein Freund/meine Freundin
+too;auch
+by the sea;am Meer
+the;der, die, das; die
+sea;das Meer
+boy;der Junge
+girl;das Mädchen
+beach;der Strand
+sand;der Sand
+seagull;die Möwe
+sky;der Himmel
+stone;der Stein
+to see;sehen; besuchen
+to like;mögen
+picture;das Bild
+to think;denken, glauben; meinen
+nice;nett, schön
+cool;cool
+big;groß
+small;klein
+great;großartig
+hot;heiß
+cold;kalt
+Nice to meet you.;Freut mich, dich/euch/Sie kennenzulernen.
+How old are you?;Wie alt bist du?
+Are you ...?;Bist du ...?
+Where are you from?;Woher kommst du?
+where?;wo? woher? wohin?
+hometown;die Heimatstadt
+town;die Stadt
+Hello.;Hallo./Guten Tag.
+today;heute
+How are you?;Wie geht's?/Wie geht es dir/euch/Ihnen?
+I'm fine(, thanks).;Gut(, danke).
+to live;wohnen; leben
+Tuesday;Dienstag
+Wednesday;Mittwoch
+Thursday;Donnerstag
+Friday;Freitag
+Saturday;Samstag, Sonnabend
+Sunday;Sonntag
+book;das Buch; das Heft
+song;das Lied, der Song
+to go;gehen
+to speak;sprechen
+French;Französisch
+to read;lesen
+to watch a film;sich einen Film anschauen
+but;aber
+I don't have...;Ich habe kein/keine/keinen ....
+so cool/hot/...;so cool/heiß/...
+board;die (Wand-)Tafel
+chair;der Stuhl
+desk;der Schreibtisch
+exercise book;das Schulheft, das Übungsheft
+pencil case;das Federmäppchen
+pencil;der Bleistift
+schoolbag;die Schultasche
+student;Schüler/in; Student/in
+marker;der Textmarker
+pen;der Kugelschreiber, der Stift, der Füller
+rubber;der/das Radiergummi
+ruler;das Lineal
+sharpener;der Anspitzer
+no ...;kein..., keine...
+problem;das Problem
+Here you are.;Hier, bitte.
+Simon says...;Simon sagt...
+world;die Welt
+pet;das Haustier
+cute;niedlich, süß
+scary;unheimlich, gruselig
+boring;langweilig
+budgie;der Wellensittich
+cat;die Katze
+fish, pl fish;der Fisch
+guinea pig;das Meerschweinchen
+parrot;der Papagei
+rabbit;das Kaninchen
+rat;die Ratte
+snake;die Schlange
+spider;die Spinne
+under;unter
+I don't like ...;Ich mag... nicht./Ich mag kein/keine/keinen ...
+more;mehr
+animal;das Tier
+hobby, pl hobbies;das Hobby
+football;der Fußball
+to run;rennen, laufen
+music;die Musik
+to swim;schwimmen
+to dance;tanzen
+what;was
+What about you?;Und du?/Und was ist mit dir? Und ihr?/Und was ist mit euch?
+if;wenn, falls
+to need;brauchen, benötigen`,
+
+            "Unit 1": `at home;daheim, zu Hause
+everyone;jeder; alle
+This is ...;Dies ist.../Das ist ...
+street;die Straße
+It's called ...;Er/Sie/Es heißt...
+road;die Straße (Landstraße zwischen Orten; Straße in Orten)
+car;das Auto
+house;das Haus
+a lot of;viel ..., viele ...
+lots of;viel ..., viele...
+postman;der Briefträger, der Postbote
+morning;der Morgen, der Vormittag
+doorbell;die Türklingel, die Türglocke
+bell;die Klingel, die Glocke
+maybe;vielleicht
+dad;der Papa, der Vati
+mum;die Mama, die Mutti
+to come;kommen
+so;also; deshalb, daher
+you're;du bist
+her class;ihre Klasse
+upstairs;oben; nach oben (im Haus)
+downstairs;unten; nach unten (im Haus)
+room;das Zimmer, der Raum
+why?;warum?
+an hour;eine Stunde
+for;für
+It/He/She isn't here;Es/Er/Sie ist nicht hier.
+here;hier; hierher
+Sorry.;Verzeihung./Entschuldigung.
+Who?;Wer?
+brother;der Bruder
+sister;die Schwester
+Yes, I am.;Ja, das bin ich.
+See you.;Bis gleich./Bis bald.
+You're lucky.;Du hast Glück.
+sure;sicher
+smile;das Lächeln
+sometimes;manchmal
+weird;seltsam, komisch
+at school;in der Schule
+she's (she is);sie ist...
+they aren't;sie sind nicht
+they're;sie sind
+divorced;geschieden
+parents (pl);Eltern
+to listen;zuhören, horchen
+phone;das (Mobil-)Telefon, das Handy
+message;die Nachricht, die SMS
+free;frei
+to hang out;hängen, abhängen, rumhängen
+at my place;bei mir
+place;der Ort, der Platz, die Stelle
+to know;kennen
+primary school;die Grundschule
+again;wieder; noch einmal
+Good morning.;Guten Morgen.
+Here's ... / Here are ...;Hier ist... /Hier sind...
+parcel;das Paket, das Päckchen
+very big;sehr groß
+to understand;verstehen
+father;der Vater
+mother;die Mutter
+useful;nützlich
+phrase;der Satz, der Ausdruck, die Redewendung
+grandma;die Oma; die Großmutter
+grandpa;der Opa; der Großvater
+aunt;die Tante
+uncle;der Onkel
+cousin;der Cousin, die Cousine
+some;einige, ein paar; etwas
+English;Englisch; englisch
+word;das Wort
+like words in other languages;wie Wörter in anderen Sprachen
+other;andere(r, s)
+language;die Sprache
+e.g.;z. B. (zum Beispiel)
+to help;helfen
+help;die Hilfe
+when;wenn
+to learn;lernen
+to talk (to);reden (mit), sich unterhalten (mit)
+people (pl);Leute, Menschen
+umbrella;der Schirm, der Regenschirm
+to type;tippen
+to pronounce;aussprechen
+then;dann
+to hear;hören
+to say;sagen
+question;die Frage
+answer;die Antwort
+your favourite book;dein Lieblingsbuch
+to use;benutzen, verwenden
+or;oder
+before a, e, i, o, u;vor A, E, I, O, U
+letter;der Buchstabe
+careful;vorsichtig
+conversation;das Gespräch, die Unterhaltung
+There are ...;Es sind.../Es gibt ...
+There's ...;Es ist .../ Es gibt ...
+its;sein(e); ihr(e)
+Lily's letter;Lilys Brief
+full stop;der Punkt (Satzzeichen)
+in English/in German;auf Englisch/auf Deutsch
+the first word;das erste Wort
+sentence;der Satz
+country, pl countries;das Land (Staat)
+missing;fehlend
+order;die Reihenfolge
+step;der Schritt
+to draw;zeichnen
+to write;schreiben
+this classroom/city/name;dieses Klassenzimmer/diese Stadt/dieser Name
+to look at sth./sb.;etwas/jn. anschauen, ansehen
+to look sth. up;etwas nachschlagen
+to check;(über) prüfen, kontrollieren
+to get;(sich) etwas besorgen, (sich) etwas holen
+drink;das Getränk
+to drink;trinken
+Are there any ...?;Gibt es (irgendwelche) ...?
+glass;das Glas
+kitchen;die Küche
+to be fun;Spaß machen
+to have fun;Spaß haben, sich amüsieren
+bedroom;das Schlafzimmer
+quiet;ruhig, still, leise
+tidy;ordentlich
+clothes (pl);die Kleidung, Kleidungsstücke
+on the bed;auf dem Bett
+on that chair;auf dem Stuhl (dort), auf jenem Stuhl
+bin;der Abfalleimer
+behind;hinter
+in front of;vor
+door;die Tür
+TV;der Fernseher, das Fernsehgerät
+to watch TV;fernsehen
+guys (pl);Leute
+photo;das Foto
+young;jung
+That's me.;Das bin ich.
+really;wirklich
+next to;neben
+dead;tot
+guitar;die Gitarre
+late;spät
+compliment;das Kompliment
+shelf, pl shelves;das Regal
+lamp;die Lampe
+toilet;die Toilette
+bath;das Bad
+bathroom;das Badezimmer, das Bad
+armchair;der Sessel
+cupboard;der Schrank
+sink;das Abwaschbecken, das Spülbecken
+living room;das Wohnzimmer
+sofa;das Sofa
+table;der Tisch
+clock;die (Wand-, Stand-, Turm-)Uhr
+window;das Fenster
+wall;die Mauer; die Wand
+drawing;die Zeichnung
+chant;der Sprechchor
+rule;die Regel, die Vorschrift
+to describe sth. (to sb.);(jm.) etwas beschreiben
+area;das Gebiet, die Gegend
+to make;bilden; machen; herstellen
+to do;machen, tun
+to visit;besuchen
+culture;die Kultur
+guest;der Gast
+easy;einfach, leicht
+flat;die Wohnung
+furniture (no pl);die Möbel (pl)
+important;wichtig
+another;ein(e) andere(r, s); noch ein(e)
+joke;der Witz
+to play;spielen
+funny;witzig, komisch
+You're right/wrong.;Du hast Recht/Unrecht.
+I can't...;ich kann nicht...
+to play the guitar;Gitarre spielen
+amazing;erstaunlich, unglaublich
+bad;schlecht, schlimm
+dinner;das Abendessen, das Abendbrot
+time;die Zeit; die Uhrzeit
+soon;bald
+to open;öffnen, aufmachen
+open;offen
+to stay;bleiben
+idea;die Idee; die Vorstellung
+many;viele
+to remember (sth.);sich erinnern (an etwas)
+all;alles; alle
+face;das Gesicht
+friendly;freundlich
+my best friend;mein bester Freund/meine beste Freundin
+a bit;ein bisschen, etwas
+mean;gemein
+to laugh;lachen
+false;falsch
+true;wahr
+line;die Zeile
+character;der Charakter, die Figur, die Person (im Roman, Film usw.)
+already;schon, bereits
+story, pl stories;die Geschichte, die Erzählung
+kid;das Kind; Jugendliche(r)
+her;sie; ihr
+life skills (pl);Lebenskompetenzen, lebenswichtige Fertigkeiten
+to make friends;Freunde finden
+to ask;fragen
+to ask (sb.) a question;(jm.) eine Frage stellen
+Have a go.;Versuch's mal.
+high;hoch
+to put;legen, stellen, (etwas wohin) tun, setzen
+to;um zu
+after the s;nach dem S
+zero;Null
+to;bis
+0;Null (in Telefonnummern)
+thirteen;13
+fourteen;14
+fifteen;15
+sixteen;16
+seventeen;17
+eighteen;18
+nineteen;19
+twenty;20
+twenty-one;21
+twenty-two;22
+twenty-three;23
+twenty-four;24
+twenty-five;25
+twenty-six;26
+thirty;30
+thirty-one;31
+thirty-two;32
+forty;40
+fifty;50
+sixty;60
+seventy;70
+eighty;80
+ninety;90
+a hundred/one hundred;100
+address;die Adresse
+player;Spieler/in
+talk;der Vortrag, das Referat, die Rede, der Bericht
+the gist;das Wesentliche, der Hauptinhalt
+detail;das Detail, die Einzelheit
+partner;Partner/in
+stepsister;die Stiefschwester
+step-;Stief-
+stepbrother;Stiefbruder
+stepmother, stepmum;Stiefmutter
+stepfather, stepdad;Stiefvater
+the main topic;das Hauptthema
+to be good at football/art/...;gut sein in Fußball/Kunst/...; gut Fußball/Kunst/... können
+first;zuerst, als Erstes
+speaker;Sprecher/in
+4 pm;4 Uhr nachmittags/16 Uhr
+4 am;4 Uhr morgens, vormittags
+robot;der Roboter
+Good night.;Gute Nacht.
+complete;komplett, vollständig
+dark;dunkel
+box, pl boxes;der Kasten, die Kiste, das Kästchen
+scared;verängstigt
+Well, ...;Nun, .../Also, .../Na ja, ...
+to answer;antworten; beantworten
+It's magic.;Es ist Magie./Es ist magisch.
+ready;bereit, fertig
+to tell sb. about sth.;jm. von etwas erzählen
+to take;nehmen, mitnehmen; (weg-, hin)bringen
+back;zurück
+around...;um ... (herum)
+just;(einfach) nur, bloß
+silly;albern; blöd
+toy;das Spielzeug`,
+
+            "Unit 2": `to want to do sth.;etwas tun wollen
+at 9 o'clock;um 9 Uhr/um 21 Uhr
+because;weil
+half past eight;halb neun
+playground;der Schulhof; der Spielplatz
+early;früh
+always;immer
+far;weit (entfernt)
+to bring;(mit-, her)bringen
+every day/colour/book;jeder Tag/jede Farbe/jedes Buch
+before;bevor
+to go to work;zur Arbeit gehen/fahren
+to walk;(zu Fuß) gehen
+near;in der Nähe von, nahe (bei)
+What's he like?;Wie ist er (so)?
+to love;lieben, sehr mögen
+there;da, dort; dahin, dorthin
+to start;anfangen, beginnen
+noise;das Geräusch; der Lärm
+map;die Landkarte; der Stadtplan
+helpful;hilfreich
+grounds (pl);das Gelände
+to mail sth. (to sb.);(jm.) etw. per E-Mail senden
+lesson;die (Unterrichts-)Stunde
+to take a photo (of sth.);(etwas) fotografieren, ein Foto (von etwas) machen
+timetable;der Stundenplan
+to be in a hurry;es eilig haben
+minute;die Minute
+Off we go!;Los geht's!
+happy;glücklich, froh
+secret;das Geheimnis
+to finish;enden
+to wait (for);warten (auf)
+subject;das (Schul-)Fach
+art;Kunst
+design and technology;Design und Technik
+drama;Schauspiel; darstellende Kunst
+French;Französisch
+geography;Geografie
+history;Geschichte
+break;die Pause
+lunch;das Mittagessen
+except;außer, bis auf
+gym;die Turnhalle
+theatre;das Theater
+ICT (Information and Communication Technology);Informations- und Kommunikationstechnologie
+maths;Mathematik
+music;Musik
+PE (Physical Education);Sportunterricht, Turnen
+religion;Religion
+science;Naturwissenschaft
+sport;der Sport; die Sportart
+to do sport;Sport treiben
+assembly hall;die Aula
+canteen;die Kantine, die (Schul-) Mensa
+block;der (Häuser-, Wohn-)Block
+library, pl libraries;die Bibliothek, die Bücherei
+third;dritte(r, s)
+sound;das Geräusch; der Klang
+to sound;klingen, sich (gut usw.) anhören
+to rhyme with sth.;sich mit etwas reimen
+group;die Gruppe
+into the room;ins Zimmer (hinein)
+out of...;aus... (heraus/hinaus)
+to sit down;sich hinsetzen
+to find sth. out;etwas herausfinden
+clever;klug, schlau
+man, pl men;der Mann
+woman, pl women;die Frau
+routine;die Routine
+exact;genau
+evening;der Abend
+midnight;Mitternacht
+midday;der Mittag, mittags
+quarter past ten;Viertel nach zehn
+quarter to eleven;Viertel vor elf
+typical (of);typisch (für)
+long;lang
+to read sth. out;etwas vorlesen
+Miss;übliche Anrede für Lehrerinnen
+to wear;tragen
+special;besondere(r, s)
+most subjects;die meisten Fächer
+often;oft
+to eat;essen; fressen
+food;das Essen; Lebensmittel (pl); das Futter
+also;auch
+to leave;verlassen; zurücklassen
+to end;enden; beenden
+to be over;vorbei sein, zu Ende sein
+afternoon;der Nachmittag
+in the morning;morgens, am Morgen
+in the afternoon;nachmittags, am Nachmittag
+in the evening;abends, am Abend
+homework;die Hausaufgabe(n)
+between;zwischen
+without;ohne
+to try;(aus) probieren; versuchen
+page;die Seite
+context;der (Text-, Satz-)Zusammenhang, der Kontext
+Excuse me.;Entschuldigung./Entschuldigen Sie.
+next week;nächste Woche
+these...;diese..., die... (hier)
+classmate;Mitschüler/in, Klassenkamerad/in
+a kind of...;eine Art (von)...
+fact;die Tatsache, der Fakt
+clear;klar, deutlich
+to guess;raten, erraten
+different (from);verschieden; anders (als)
+second;zweite(r, s)
+apple;der Apfel
+café;das Café
+to shout;schreien, rufen
+to put your hand up;sich melden
+Which sentence?;Welcher Satz?
+he doesn't have a café;er hat kein Café
+to get up;aufstehen
+to hurt;verletzen
+them;sie; ihnen
+activity, pl activities;die Aktivität
+percent (%);das Prozent
+full;voll
+part;der Teil
+against;gegen
+to buy;kaufen
+to give;geben
+information (about/on);die Information(en) (über)
+concert;das Konzert
+exam;die Prüfung
+loud;laut
+I'm finished.;Ich bin fertig.
+polite;höflich
+scene;die Szene
+salad;der Salat (als Gericht oder Beilage)
+those ...;die ... dort; jene ...
+over;über
+over there;da drüben, dort drüben
+huge;riesig
+cook;der Koch, die Köchin
+him;ihn; ihm
+me;mich
+me;mir
+you;dich/euch/Sie
+you;dir/euch/Ihnen
+him;ihn
+him;ihm
+her;sie
+her;ihr
+it;es
+it;ihm
+us;uns
+them;sie
+them;ihnen
+exciting;aufregend, spannend
+to beam;projizieren
+when?;wann?
+creepy;gruselig
+weekend;das Wochenende
+ice cream;das (Speise-) Eis
+little;klein
+baby, pl babies;das Baby
+calendar;der Kalender
+month;der Monat
+January;1 / Januar
+February;2 / Februar
+March;3 / März
+April;4 / April
+May;5 / Mai
+June;6 / Juni
+July;7 / Juli
+August;8 / August
+September;9 / September
+October;10 / Oktober
+November;11 / November
+December;12 / Dezember
+winter;Winter
+autumn;Herbst
+spring;Frühling
+summer;Sommer
+term;das Trimester
+date;das Datum
+event;das Ereignis
+holidays (pl);Ferien (pl)
+half-term holidays (pl);Ferien in der Mitte des Trimesters
+end;das Ende, der Schluss
+first;1. / erste(r, s)
+second;2. / zweite(r, s)
+third;3. / dritte(r, s)
+fourth;4. / vierte(r, s)
+fifth;5. / fünfte(r, s)
+one;1
+two;2
+three;3
+four;4
+five;5
+to happen (to);geschehen, passieren (mit)
+interesting;interessant
+schoolbook;das Schulbuch
+Come on!;Na los!/Komm!
+crib sheet;der Spickzettel, der Merkzettel
+note;die Notiz, die Mitteilung
+to breathe in;einatmen
+to relax;sich entspannen, sich ausruhen
+to smile;lächeln
+slow;langsam
+fast;schnell
+in a clear voice;mit klarer Stimme
+to worry (about);sich Sorgen machen (wegen, um)
+audience;das Publikum, Zuschauer/innen, Zuhörer/innen
+technique;die Technik, die Methode
+while;während
+to repeat;wiederholen
+tired;müde
+to stop;aufhören; anhalten
+dancer;Tänzer/in
+just then;genau in dem Moment; gerade dann
+to beep;piepen
+shy;schüchtern, scheu
+It isn't even real.;Es ist (noch) nicht einmal echt.
+real;echt, wirklich
+broken;zerbrochen, kaputt; gebrochen
+better;besser
+dirty;schmutzig
+to wash;waschen
+to fix;reparieren
+to look after sb./sth.;auf jn./etwas aufpassen; sich um jn./etwas kümmern
+eye;das Auge
+at that moment;in diesem Moment
+to change;(ver)ändern
+suddenly;plötzlich, auf einmal
+unhappy;unglücklich`,
+
+            "Unit 3": `thought bubble;die Gedankenblase
+thought;der Gedanke
+to practise;üben, trainieren, proben
+practice;die Übung, das Training
+orchestra;das Orchester
+goat;die Ziege
+to join (a club);(in einen Klub) eintreten; (sich einem Klub) anschließen
+to be/feel bored;gelangweilt sein, sich langweilen
+to whisper;flüstern
+never;nie, niemals
+usually;meistens, normalerweise, gewöhnlich
+chess;das Schach
+to cook;kochen, zubereiten
+No way!;Auf keinen Fall!/Kommt nicht in Frage!
+I can't stand ...;Ich kann... nicht ausstehen/ertragen.
+scone;kleines rundes Gebäck, leicht süß, oft mit Rosinen
+to agree;gleicher Meinung sein
+to agree with sb.;jm. zustimmen
+to agree on sth.;sich auf etwas einigen
+to hate;hassen
+rude;unhöflich; unverschämt
+Oh dear!;Oje!
+to be interested (in);sich interessieren (für), interessiert an sein (an)
+finger;der Finger
+plant;die Pflanze
+to garden;gärtnern
+choir;der Chor
+instrument;das Instrument
+member;das Mitglied
+to build;bauen
+race;das Rennen, der (Wett-)Lauf
+to cycle;Rad fahren
+their own clubs;ihre eigenen Klubs
+similar (to sth./sb.);(etwas/jm.) ähnlich
+example;das Beispiel
+only;nur
+to move;bewegen; sich bewegen
+cross-country running;Geländelauf
+role;die Rolle (in einem Theaterstück, Film)
+honour;die Ehre
+clean;sauber
+rough;grob, brutal, stürmisch
+direct;direkt
+winner;Gewinner/in, Sieger/in
+to win;gewinnen, siegen
+to show off;angeben
+to explain sth. to sb.;jm. etwas erklären, erläutern
+hard;schwer, schwierig; hart
+outside;draußen; nach draußen
+inside;drinnen; nach drinnen
+alone;allein
+quite;ziemlich; völlig, ganz
+time;das Mal
+to hold;halten
+medal;die Medaille
+runner;Läufer/in
+nervous;nervös, aufgeregt
+Good luck!;Viel Glück!
+to cheer;jubeln
+to believe;glauben
+to swing;schwingen
+arm;der Arm
+almost;fast, beinahe
+line;die Linie
+across the line;(quer) über die Linie
+to cross;überqueren
+Well done.;Gut gemacht.
+to feel;fühlen; sich fühlen; sich anfühlen
+water;das Wasser
+to train;trainieren
+to be thirsty;durstig sein, Durst haben
+away;weg; fort
+empty;leer
+sad;traurig
+tomorrow;morgen
+birthday;der Geburtstag
+picnic;das Picknick
+pocket;die Tasche (Manteltasche, Hosentasche usw.)
+to pass sth./sb.;an etwas/jm. vorbeigehen/vorbeifahren
+shop;der Laden
+invitation (to);die Einladung (zu, nach)
+to be a good sport;sich fair verhalten
+angry;wütend
+to lose;verlieren
+to take part in sth.;an etwas teilnehmen
+to interview sb.;jn. interviewen, jn. befragen
+to greet sb.;jn. begrüßen
+to comment (on sth.);sich äußern (über/zu etwas); einen Kommentar abgeben (zu etwas)
+version;die Version, die Fassung
+same;gleich
+to prepare for sth.;sich auf etwas vorbereiten
+cake;der Kuchen
+to get;gelangen, (hin)kommen
+Would you like...?;Möchtest du ...?
+I'd like...;Ich möchte...
+I have to buy...;ich muss... kaufen
+list;die Liste
+biscuit;der Keks, das Plätzchen
+sweet;die Süßigkeit
+excited;aufgeregt, gespannt
+fruit;das Obst, Früchte (pl); die Frucht
+grape;die (Wein-)Traube
+a few;ein paar, einige
+fizzy;sprudelnd
+much;viel
+juice;der Saft
+orange;die Orange, die Apfelsine
+enough;genug
+money;das Geld
+of course;natürlich, selbstverständlich
+to forget;vergessen
+trolley;der Einkaufswagen
+not... yet;noch nicht
+crisps (pl);Kartoffelchips (pl)
+monkey;der Affe
+to pick sth. up;etwas aufheben (vom Boden), etwas hochheben
+to choose;aussuchen, (aus)wählen; sich aussuchen
+tear;die Träne
+to arrive;ankommen, eintreffen
+to point to sth.;auf etwas zeigen, deuten
+large;groß
+heavy;schwer (von Gewicht)
+to call;rufen; anrufen; nennen
+plate;der Teller
+round;rund
+to bake;backen
+to begin;beginnen, anfangen
+rainbow;der Regenbogen
+recipe;das (Koch-)Rezept
+ingredient;die Zutat
+instruction;die Anweisung
+g (gram);das Gramm
+butter;die Butter
+sugar;der Zucker
+egg;das Ei
+flour;das Mehl
+chocolate;die Schokolade; schokoladen-
+bean;die Bohne
+bread;das Brot
+salt;das Salz
+pepper;der Pfeffer
+jar;das Einmachglas
+pear;die Birne
+kiwi;die Kiwi
+pineapple;die Ananas
+strawberry, pl strawberries;die Erdbeere
+vegetables (pl);das Gemüse
+lettuce;der Kopfsalat
+tomato, pl tomatoes;Tomate
+carrot;die Mohrrübe, die Karotte
+cheese;der Käse
+to add (sth. to sth.);(etwas) hinzufügen, ergänzen, addieren (zu etwas)
+to beat;schlagen
+until;bis
+fridge;der Kühlschrank
+oven;der Ofen, der Backofen
+to cut;schneiden
+a piece of...;ein Stück ...
+row;die Reihe
+to structure;strukturieren, gliedern
+method;die Methode
+in other ways;auf andere Art und Weise
+to collect;sammeln
+to mark;markieren
+meal;die Mahlzeit, das Essen
+quantity, pl quantities;die Quantität, die Menge
+to remember sth.;an etwas denken
+plan;der Plan
+meaning;die Bedeutung
+to mean;bedeuten
+to compare;vergleichen
+mediation;die Sprachmittlung, die Mediation
+to take notes (on sth.);(sich) Notizen (zu etwas) machen (beim Lesen oder Zuhören)
+to pass sth. on;etwas weitergeben
+to translate;übersetzen
+shower;die Dusche
+present;das Geschenk
+lunchtime;die Mittagszeit
+to be hungry;hungrig sein, Hunger haben
+sausage;die Wurst, das Würstchen
+after;nachdem
+to look happy/angry/...;glücklich/wütend/... aussehen
+to hope;hoffen
+to stand;stehen; sich (hin)stellen
+bus;der Bus
+warm;warm
+sun;die Sonne
+to text (sb.);(jm.) eine SMS schicken
+way;die Richtung
+step;die Stufe
+down;hinunter, herunter; nach unten
+up;hinauf, herauf; (nach) oben
+to bark;bellen
+to hurry;eilen; sich beeilen
+towards Buddy;auf Buddy zu, in Richtung Buddy`,
+
+            "Unit 4": `to pull;ziehen
+to push;drücken
+I don't think so.;Ich glaube nicht.
+out and about;unterwegs
+famous (for);berühmt (für, wegen)
+sight;die Sehenswürdigkeit
+work of art;das Kunstwerk
+chips (pl);Pommes frites (pl)
+neighbourhood;das Viertel, die Gegend, die Umgebung; die Nachbarschaft
+strange;seltsam, komisch
+sunny;sonnig
+cloudy;bewölkt
+to look up;hochsehen, aufschauen
+weather;das Wetter
+to cry;weinen
+horrible;grauenhaft, entsetzlich
+dream;der Traum
+to sleep;schlafen
+somebody / someone;jemand
+yesterday;gestern
+to get angry/cold/...;wütend/kalt/... werden
+to run after sb./sth.;jm./etwas hinterherrennen
+to slow down;langsamer werden; (sich) verlangsamen
+to growl;knurren
+I can't believe my eyes.;Ich traue meinen Augen nicht.
+metre;der Meter
+pavement;der Gehweg, der Bürgersteig
+to follow;folgen
+post box;der Briefkasten
+post office;das Postamt
+to turn around;sich umdrehen
+to hide;verstecken, sich verstecken
+key;der Schlüssel
+magical;zauberhaft, wundervoll; magisch
+machine;die Maschine, das Gerät
+windy;windig
+stormy;stürmisch
+rainy;regnerisch
+to rain;regnen
+snowy;schneebedeckt, verschneit
+to snow;schneien
+font;die Schrift(art)
+size;die Größe
+title;der Titel, die Überschrift
+at the top (of);oben, am oberen Ende, an der Spitze (von)
+at the bottom (of);unten, am unteren Ende (von)
+caption;die Bildunterschrift
+beautiful;schön
+ground;der (Erd-)Boden
+to save;speichern, sichern (Daten)
+on the right;rechts/auf der rechten Seite
+on the left;links/auf der linken Seite
+middle;die Mitte
+background;der Hintergrund
+foreground;der Vordergrund
+description;die Beschreibung
+to cost;kosten
+pound (£);das Pfund (britische Währung)
+How much does it cost?;Was kostet es?
+How much do they cost?;Was kosten sie?
+everything;alles
+to turn sth. on;etwas einschalten
+to turn sth. off;etwas ausschalten
+light;das Licht
+cage;der Käfig
+tool;das Werkzeug
+silent;still, leise
+still;(immer) noch
+What's the matter?;Was ist denn?/Was ist los?
+to appear;erscheinen, auftauchen
+whose?;wessen?
+brave;mutig, tapfer
+if;ob
+project;das Projekt
+to match sth.;zu etwas passen
+feeling;das Gefühl
+customer;Kunde/Kundin
+ride;die Fahrt; das Fahrgeschäft
+to decide;beschließen, sich entscheiden
+expensive;teuer
+cinema;das Kino
+to suggest sth. (to sb.);(jm.) etwas vorschlagen
+glass;das Glas
+jewel;das Juwel
+to bet;wetten
+more than;mehr als
+serious;ernst; ernsthaft
+to be in trouble;in Schwierigkeiten sein; Ärger bekommen
+Give me a break!;Verschone mich!
+worried;besorgt, beunruhigt
+truth;die Wahrheit
+opposite sth.;gegenüber von etwas
+to sell;verkaufen
+rescue;die Rettung
+to rescue;retten
+bakery;die Bäckerei
+for miles;meilenweit
+guide;Fremdenführer/in; Reiseleiter/in
+visitor;Besucher/in, der Gast
+next;als Nächstes
+suggestion;der Vorschlag
+habit;die (An-)Gewohnheit
+What else?;Was (sonst) noch?
+order;der Befehl
+to go black;schwarz werden
+to ring;klingeln, läuten
+outside the shop;vor dem Laden, außerhalb des Ladens
+crazy;verrückt
+tall;groß (Person); hoch (Gebäude, Baum)
+to cry;schreien, rufen
+to tear sth. off sth.;etwas von etwas (ab) reißen
+paper;das Papier
+to tiptoe;auf Zehenspitzen gehen
+to tidy sth.;etwas aufräumen
+to wash the dishes (pl);das Geschirr abwaschen, spülen
+to dry;trocknen
+hair;das Haar, die Haare
+tooth, pl teeth;der Zahn
+to clean;putzen, säubern, reinigen
+the best machine ever;die beste Maschine aller Zeiten
+locked;verschlossen
+to lift;(an-, hoch)heben
+instead;stattdessen
+curtain;der Vorhang, die Gardine
+honestly;ehrlich
+to waste sth. (on sth.);etwas (für etwas) verschwenden
+quick;schnell
+police (pl);die Polizei
+to connect;verbinden, verknüpfen
+to break sth.;zerbrechen, kaputt machen
+to make sb. do sth.;jn. dazu bringen, etwas zu tun; jn. zwingen, etwas zu tun
+to ask sb. to do sth.;jn. bitten, etwas zu tun
+view (of);die Aussicht, der Blick (auf)
+bench;die (Sitz-)Bank
+Buddy wags his tail.;Buddy wedelt mit dem Schwanz.
+bright;hell
+poor;arm
+to sigh;seufzen`
+        };
+
+        // --- LOGIC SECTION ---
+
+        const app = {
+            currentUnit: null,
+            currentMode: null,
+            fullUnitList: [], // Unshuffled, complete list
+            list: [], // The subset currently being learned
+            currentIndex: 0,
+
+            // Range selection state
+            rangeStart: null,
+            rangeEnd: null,
+
+            parseData: function(unitName) {
+                const text = rawData[unitName];
+                const lines = text.split('\n');
+                const vocab = [];
+                lines.forEach(line => {
+                    const parts = line.split(';');
+                    if (parts.length >= 2) {
+                        const eng = parts[0].trim();
+                        const de = parts.slice(1).join(';').trim();
+                        if(eng && de) {
+                            vocab.push({ eng, de });
+                        }
+                    }
+                });
+                return vocab;
+            },
+
+            shuffle: function(array) {
+                // Create a copy to avoid messing up the original order in fullUnitList if passed by reference
+                const newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            },
+
+            init: function() {
+                this.renderHome();
+            },
+
+            goHome: function() {
+                this.currentUnit = null;
+                this.currentMode = null;
+                this.rangeStart = null;
+                this.rangeEnd = null;
+                document.getElementById('header-title').innerText = "Vokabel Trainer";
+                document.getElementById('progress-display').innerText = "";
+                document.getElementById('app-root').classList.remove('scroll-top');
+                this.renderHome();
+            },
+
+            renderHome: function() {
+                const root = document.getElementById('app-root');
+                root.classList.add('scroll-top');
+                let html = '<div class="unit-list">';
+
+                Object.keys(rawData).forEach(unit => {
+                    html += `<div class="unit-card" onclick="app.selectUnit('${unit}')">${unit}</div>`;
+                });
+
+                html += '</div>';
+                root.innerHTML = html;
+            },
+
+            selectUnit: function(unit) {
+                this.currentUnit = unit;
+                this.fullUnitList = this.parseData(unit); // Keep original order!
+                document.getElementById('header-title').innerText = unit;
+                this.renderRangeOptions();
+            },
+
+            renderRangeOptions: function() {
+                const root = document.getElementById('app-root');
+                root.classList.remove('scroll-top'); // Center content
+                root.innerHTML = `
+                    <div class="menu-container">
+                        <button class="action-btn" onclick="app.selectAllAndProceed()">
+                            📚 Ganze Unit lernen<br>
+                            <span style="font-size:0.9rem; font-weight:normal; opacity: 0.8;">(${this.fullUnitList.length} Vokabeln)</span>
+                        </button>
+                        <button class="action-btn" onclick="app.renderRangeSelector()" style="background: var(--element-bg); border: 1px solid var(--border-color);">
+                            ✂️ Teilbereich auswählen
+                        </button>
+                    </div>
+                `;
+            },
+
+            selectAllAndProceed: function() {
+                this.list = this.shuffle(this.fullUnitList);
+                this.currentIndex = 0;
+                this.renderModeSelect();
+            },
+
+            // --- RANGE SELECTOR LOGIC ---
+
+            renderRangeSelector: function() {
+                this.rangeStart = null;
+                this.rangeEnd = null;
+
+                const root = document.getElementById('app-root');
+                root.classList.add('scroll-top'); // List needs to scroll
+
+                let listHtml = '';
+                this.fullUnitList.forEach((item, index) => {
+                    listHtml += `<div id="vocab-item-${index}" class="vocab-item" onclick="app.handleRangeClick(${index})">
+                        ${item.eng}
+                    </div>`;
+                });
+
+                root.innerHTML = `
+                    <div class="range-selector-container">
+                        <div class="range-instruction">
+                            Tippe auf die <b>erste</b> und die <b>letzte</b> Vokabel deines Bereichs.
+                        </div>
+                        <div class="vocab-list">
+                            ${listHtml}
+                        </div>
+                        <div class="confirm-btn-container">
+                            <button id="confirmRangeBtn" class="btn" disabled onclick="app.confirmRangeSelection()">Auswahl bestätigen</button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            handleRangeClick: function(index) {
+                // Logic:
+                // 1. If nothing selected, set start.
+                // 2. If start selected but no end, set end.
+                // 3. If both selected, reset and set start to new click.
+
+                if (this.rangeStart === null) {
+                    this.rangeStart = index;
+                    this.rangeEnd = null;
+                } else if (this.rangeEnd === null) {
+                    this.rangeEnd = index;
+                    // Swap if start > end to ensure correct order
+                    if (this.rangeStart > this.rangeEnd) {
+                        const temp = this.rangeStart;
+                        this.rangeStart = this.rangeEnd;
+                        this.rangeEnd = temp;
+                    }
+                } else {
+                    // Reset
+                    this.rangeStart = index;
+                    this.rangeEnd = null;
+                }
+
+                this.updateRangeVisuals();
+            },
+
+            updateRangeVisuals: function() {
+                const items = document.querySelectorAll('.vocab-item');
+                const btn = document.getElementById('confirmRangeBtn');
+
+                // Reset all styles
+                items.forEach(item => {
+                    item.classList.remove('selected-boundary');
+                    item.classList.remove('in-range');
+                });
+
+                if (this.rangeStart !== null) {
+                    document.getElementById(`vocab-item-${this.rangeStart}`).classList.add('selected-boundary');
+                }
+
+                if (this.rangeEnd !== null) {
+                    document.getElementById(`vocab-item-${this.rangeEnd}`).classList.add('selected-boundary');
+
+                    // Highlight range
+                    for (let i = this.rangeStart + 1; i < this.rangeEnd; i++) {
+                        document.getElementById(`vocab-item-${i}`).classList.add('in-range');
+                    }
+
+                    // Enable button
+                    btn.disabled = false;
+                    const count = this.rangeEnd - this.rangeStart + 1;
+                    btn.innerHTML = `Lerne ${count} Vokabeln &rarr;`;
+                } else {
+                    btn.disabled = true;
+                    btn.innerHTML = `Auswahl bestätigen`;
+                }
+            },
+
+            confirmRangeSelection: function() {
+                // Slice the full list based on indices
+                // slice end is exclusive, so +1
+                const subset = this.fullUnitList.slice(this.rangeStart, this.rangeEnd + 1);
+                this.list = this.shuffle(subset);
+                this.currentIndex = 0;
+
+                // Go to modes
+                const root = document.getElementById('app-root');
+                root.classList.remove('scroll-top');
+                this.renderModeSelect();
+            },
+
+            renderModeSelect: function() {
+                const root = document.getElementById('app-root');
+                root.innerHTML = `
+                    <div class="menu-container">
+                        <button class="action-btn mode-flash" onclick="app.startFlashcards()">
+                            🗂 Lernen (Karteikarten)
+                        </button>
+                        <button class="action-btn mode-quiz" onclick="app.startQuiz()">
+                            ✍️ Abfragen (Quiz)
+                        </button>
+                    </div>
+                `;
+            },
+
+            // --- FLASHCARD MODE ---
+
+            startFlashcards: function() {
+                this.currentMode = 'flashcard';
+                this.renderFlashcard();
+            },
+
+            renderFlashcard: function() {
+                if(this.currentIndex >= this.list.length) {
+                    this.renderEndScreen();
+                    return;
+                }
+
+                const item = this.list[this.currentIndex];
+                const root = document.getElementById('app-root');
+                this.updateProgress();
+
+                root.innerHTML = `
+                    <div class="game-wrapper">
+                        <div class="flashcard-container">
+                            <div class="flashcard" onclick="this.classList.toggle('revealed')">
+                                <div class="flashcard-label">Deutsch</div>
+                                <div class="flashcard-word">${item.de}</div>
+                                <div class="flashcard-translation">
+                                    <div class="flashcard-label">Englisch</div>
+                                    ${item.eng}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="controls">
+                            <button class="btn btn-warning" onclick="app.keepPracticing()">🔁 Noch üben</button>
+                            <button class="btn btn-success" onclick="app.markKnown()">✅ Gewusst</button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            markKnown: function() {
+                this.currentIndex++;
+                this.renderFlashcard();
+            },
+
+            keepPracticing: function() {
+                const currentCard = this.list[this.currentIndex];
+                this.list.push(currentCard);
+                this.currentIndex++;
+                this.renderFlashcard();
+            },
+
+            // --- QUIZ MODE ---
+
+            startQuiz: function() {
+                this.currentMode = 'quiz';
+                this.renderQuiz();
+            },
+
+            renderQuiz: function() {
+                if(this.currentIndex >= this.list.length) {
+                    this.renderEndScreen();
+                    return;
+                }
+
+                const item = this.list[this.currentIndex];
+                const root = document.getElementById('app-root');
+                this.updateProgress();
+
+                root.innerHTML = `
+                    <div class="game-wrapper">
+                        <div class="quiz-container">
+                            <div class="quiz-question">
+                                <div class="flashcard-label">Was heißt auf Englisch:</div>
+                                ${item.de}
+                            </div>
+                            <input type="text" id="quizInput" class="quiz-input" placeholder="Englische Übersetzung..." autocomplete="off" autocapitalize="off">
+                            <div id="feedback" class="feedback-area"></div>
+                        </div>
+                        <div class="controls">
+                            <button id="checkBtn" class="btn" onclick="app.checkAnswer()">Prüfen</button>
+                            <button id="nextBtn" class="btn hidden" onclick="app.nextQuiz()">Weiter &rarr;</button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('quizInput').addEventListener("keypress", function(event) {
+                    if (event.key === "Enter") {
+                        if(document.getElementById('checkBtn').classList.contains('hidden')) {
+                            app.nextQuiz();
+                        } else {
+                            app.checkAnswer();
+                        }
+                    }
+                });
+
+                document.getElementById('quizInput').focus();
+            },
+
+            checkAnswer: function() {
+                const input = document.getElementById('quizInput').value.trim();
+                const correct = this.list[this.currentIndex].eng;
+                const feedback = document.getElementById('feedback');
+                const checkBtn = document.getElementById('checkBtn');
+                const nextBtn = document.getElementById('nextBtn');
+
+                if(input.toLowerCase() === correct.toLowerCase()) {
+                    feedback.innerHTML = `<div class="feedback-correct">Richtig! 🎉</div>`;
+                    document.getElementById('quizInput').style.borderColor = "var(--success-color)";
+                    document.getElementById('quizInput').style.boxShadow = "0 0 0 3px rgba(16, 185, 129, 0.2)";
+                } else {
+                    feedback.innerHTML = `<div class="feedback-wrong">Leider falsch.</div>
+                                          <div>Richtige Lösung: <strong style="color: var(--text-main)">${correct}</strong></div>`;
+                    document.getElementById('quizInput').style.borderColor = "var(--error-color)";
+                    document.getElementById('quizInput').style.boxShadow = "0 0 0 3px rgba(239, 68, 68, 0.2)";
+                }
+
+                checkBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+            },
+
+            nextQuiz: function() {
+                this.currentIndex++;
+                this.renderQuiz();
+            },
+
+            // --- COMMON ---
+
+            updateProgress: function() {
+                const text = `${this.currentIndex + 1} / ${this.list.length}`;
+                document.getElementById('progress-display').innerText = text;
+            },
+
+            renderEndScreen: function() {
+                const root = document.getElementById('app-root');
+                document.getElementById('progress-display').innerText = "";
+                root.innerHTML = `
+                    <div style="text-align:center; margin-top: 2rem;">
+                        <h2 style="font-size: 1.8rem; margin-bottom:1rem;">Einheit abgeschlossen! 🥳</h2>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">Du bist alle Vokabeln durchgegangen.</p>
+                        <div class="controls" style="flex-direction:column; gap: 1rem;">
+                            <button class="btn" onclick="app.renderRangeOptions()">Diese Unit nochmal (Optionen)</button>
+                            <button class="btn btn-neutral" onclick="app.goHome()">Zurück zur Übersicht</button>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        app.init();
+    </script>
+</body>
+</html>
